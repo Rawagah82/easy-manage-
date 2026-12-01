@@ -1,0 +1,992 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#5b3a29" />
+<title>حاسبة تقدير أسعار التغليف الورقي للمقاهي والمطاعم</title>
+<style>
+:root{
+  --cream:#fbf4ea; --paper:#fffaf3; --card:#ffffff; --line:#eadfce;
+  --coffee:#5b3a29; --coffee-2:#7a5440; --caramel:#c9873a; --caramel-soft:#f6e3c6;
+  --terra:#b5532f; --green:#3f6b4f; --ink:#2e2019; --muted:#8a7565;
+  --radius:18px; --shadow:0 6px 22px rgba(91,58,41,.10);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);
+  font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Noto Sans Arabic",system-ui,-apple-system,Arial,sans-serif;
+  line-height:1.65;font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.3}
+
+/* ---------- الرأس ---------- */
+.hero{background:linear-gradient(135deg,var(--coffee) 0%,#7b4e35 100%);color:#fff;padding:22px 16px 56px}
+.hero-in{max-width:1180px;margin:0 auto}
+.hero h1{font-size:clamp(1.35rem,4.5vw,2rem);font-weight:800}
+.hero p{margin:6px 0 0;opacity:.88;font-size:.98rem}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.badge{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:3px 12px;border-radius:99px;font-size:.82rem}
+
+.disclaimer{max-width:1180px;margin:-34px auto 0;padding:0 12px}
+.disclaimer div{background:#fff3d6;border:1.5px solid #f0cf87;color:#6b4a0e;border-radius:var(--radius);
+  padding:12px 16px;box-shadow:var(--shadow);font-size:.95rem}
+.disclaimer b{color:#8a4b00}
+
+/* ---------- الشبكة ---------- */
+.grid{max-width:1180px;margin:16px auto 16px;padding:0 12px;display:grid;gap:16px;
+  grid-template-columns:1fr;
+  grid-template-areas:"prod" "prev" "opts" "est" "recs"}
+@media(min-width:960px){
+  .grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+    grid-template-areas:"prod prev" "opts prev" "est prev" "recs prev"}
+  #sec-preview{position:sticky;top:12px;align-self:start}
+}
+#sec-product{grid-area:prod}#sec-preview{grid-area:prev}#sec-options{grid-area:opts}
+#sec-estimate{grid-area:est}#sec-recs{grid-area:recs}
+.wrap{max-width:1180px;margin:0 auto 40px;padding:0 12px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.card h2{font-size:1.15rem;color:var(--coffee);display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.step{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--caramel);color:#fff;font-size:.9rem;font-weight:700}
+.hint{color:var(--muted);font-size:.86rem}
+label.lbl,.lbl{display:block;font-weight:700;margin:14px 0 6px;color:var(--coffee-2)}
+
+/* منتجات */
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:560px){.products{grid-template-columns:repeat(4,1fr)}}
+.pcard{border:2px solid var(--line);background:var(--paper);border-radius:16px;padding:14px 6px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:4px;min-height:92px;transition:.15s}
+.pcard .ic{font-size:2rem;line-height:1}
+.pcard .nm{font-weight:700;font-size:.95rem;text-align:center}
+.pcard[aria-pressed=true]{border-color:var(--caramel);background:var(--caramel-soft);box-shadow:0 0 0 3px rgba(201,135,58,.2)}
+
+/* خيارات */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:center;text-align:center;transition:.15s}
+.chip small{font-size:.74rem;color:var(--muted)}
+.chip[aria-pressed=true]{border-color:var(--coffee);background:var(--coffee);color:#fff}
+.chip[aria-pressed=true] small{color:#ead9c7}
+
+.qty-row{display:flex;gap:8px;align-items:stretch}
+.qty-row input{flex:1;min-width:0;text-align:center;font-size:1.25rem;font-weight:700;border:1.5px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.sq{width:48px;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;font-size:1.4rem;cursor:pointer;color:var(--coffee)}
+input[type=text],input[type=tel],input[type=email],input[type=number],select,textarea{
+  width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;min-height:44px}
+textarea{resize:vertical;min-height:80px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid rgba(201,135,58,.4);outline-offset:1px}
+
+details.helper{margin-top:14px;background:var(--paper);border:1px dashed #d9c3a2;border-radius:14px;padding:10px 14px}
+details.helper summary{cursor:pointer;font-weight:700;color:var(--coffee-2)}
+.helper-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.helper-res{margin-top:10px;font-weight:700;color:var(--green)}
+
+/* معاينة */
+.stage{background:radial-gradient(circle at 50% 35%,#fff 0%,#f6ead6 100%);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto;max-height:420px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sw{width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--caramel)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.range{width:100%;accent-color:var(--caramel)}
+.btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;cursor:pointer;font-weight:700;background:var(--coffee);color:#fff;transition:.15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.alt{background:var(--caramel-soft);color:var(--coffee)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--coffee)}
+.btn.green{background:var(--green)}
+.btn.danger{background:#f6dcd3;color:var(--terra)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.file-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+
+/* التقدير */
+.price-hero{background:linear-gradient(135deg,var(--caramel-soft),#fff0d8);border:1.5px solid #ecc88f;border-radius:16px;padding:14px;text-align:center}
+.price-hero .big{font-size:clamp(1.5rem,6vw,2.1rem);font-weight:800;color:var(--coffee)}
+.price-hero .tag{display:inline-block;background:var(--terra);color:#fff;border-radius:99px;font-size:.78rem;padding:1px 10px;margin-bottom:4px}
+table.bd{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}
+table.bd td{padding:7px 4px;border-bottom:1px dashed var(--line)}
+table.bd td:last-child{text-align:left;font-weight:700;white-space:nowrap}
+table.bd tr.total td{border-bottom:0;font-size:1.05rem;color:var(--coffee);padding-top:10px}
+.neg{color:var(--green)}
+.warn{background:#fdeee8;border:1px solid #f0c3b3;color:#8e3a1c;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:.9rem}
+.note{background:#f4f0ea;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:.85rem;color:var(--muted)}
+
+/* توصيات */
+.recs{display:grid;gap:10px}
+.rec{display:flex;gap:12px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px}
+.rec .ri{font-size:1.6rem;line-height:1.2}
+.rec h3{font-size:1rem;color:var(--coffee)}
+.rec p{margin:2px 0 8px;color:#5d4a3d;font-size:.9rem}
+.rec .btn{padding:6px 14px;min-height:36px;font-size:.88rem}
+
+/* الطلب */
+.order-grid{display:grid;gap:16px}
+@media(min-width:960px){.order-grid{grid-template-columns:1.25fr .75fr}}
+.sum-title{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+table.items{width:100%;border-collapse:collapse;font-size:.92rem}
+table.items th{background:var(--caramel-soft);color:var(--coffee);padding:8px 6px;text-align:right;font-size:.85rem}
+table.items td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.items td.num,table.items th.num{text-align:left;white-space:nowrap}
+.mi{display:none}
+@media(max-width:640px){
+  table.items thead{display:none}
+  table.items,table.items tbody{display:block}
+  table.items tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line);position:relative}
+  table.items td{border:0;padding:2px 0;text-align:right!important}
+  table.items td:first-child{display:none}
+  table.items td:nth-child(2){grid-column:1/-1;padding-inline-end:34px}
+  table.items td.num::before{content:attr(data-l) ": ";color:var(--muted);font-size:.82rem;font-weight:400}
+  table.items td.num:nth-child(5){grid-column:1/-1;font-size:1.02rem}
+  table.items td.no-print{position:absolute;top:8px;inset-inline-end:0}
+  .mi{display:inline}
+}
+.tot{margin-top:10px;margin-inline-start:auto;max-width:340px}
+.tot div{display:flex;justify-content:space-between;padding:4px 0}
+.tot .g{font-weight:800;font-size:1.1rem;color:var(--coffee);border-top:2px solid var(--coffee);margin-top:4px;padding-top:8px}
+.cust{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper);font-size:.92rem}
+.empty{text-align:center;color:var(--muted);padding:26px 8px}
+.x{background:none;border:0;color:var(--terra);cursor:pointer;font-size:1.1rem;padding:4px 8px}
+.fgrid{display:grid;gap:10px}
+.fgrid label{font-weight:700;font-size:.9rem;color:var(--coffee-2);display:block;margin-bottom:3px}
+.print-only{display:none}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--coffee);color:#fff;
+  padding:10px 20px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{max-width:1180px;margin:0 auto 30px;padding:0 16px;color:var(--muted);font-size:.82rem;text-align:center}
+
+@media print{
+  @page{margin:12mm}
+  body{background:#fff}
+  .hero,.disclaimer,.grid,.no-print,.toast,footer,#inquiryCard{display:none!important}
+  .wrap{margin:0;padding:0;max-width:none}
+  .card{box-shadow:none;border:0;padding:0}
+  .order-grid{display:block}
+  .print-only{display:block}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <h1>حاسبة تقدير أسعار التغليف الورقي</h1>
+    <p>أكواب · أكياس · علب · ورق ساندويتش — صمّم طلبك، شاهد المعاينة، واحصل على تقدير تقريبي في ثوانٍ.</p>
+    <div class="badge-row">
+      <span class="badge">للمقاهي والمطاعم</span>
+      <span class="badge">يعمل بدون إنترنت</span>
+      <span class="badge" id="badgeVat"></span>
+    </div>
+  </div>
+</header>
+
+<div class="disclaimer"><div>
+  <b>تنبيه:</b> الأسعار المعروضة <b>تقديرية واسترشادية فقط</b> وليست عرض سعر نهائي. السعر النهائي يُحدَّد بعد مراجعة المواصفات والكمية والتصميم من المورّد.
+  <span id="placeholderNote"></span>
+</div></div>
+
+<main class="grid">
+
+  <section class="card" id="sec-product">
+    <h2><span class="step">1</span> اختر المنتج</h2>
+    <div class="products" id="productCards"></div>
+  </section>
+
+  <section class="card" id="sec-preview">
+    <h2><span class="step">★</span> معاينة المنتج</h2>
+    <div class="stage" id="svgHost"></div>
+    <div class="hint" id="previewHint" style="margin-top:6px"></div>
+
+    <div class="lbl">لون المنتج (للمعاينة فقط)</div>
+    <div class="swatches" id="swatches"></div>
+
+    <div class="row2">
+      <div>
+        <label class="lbl" for="brandText">اسم علامتك / نص الطباعة</label>
+        <input type="text" id="brandText" placeholder="مثال: مقهى الريحان" maxlength="40" />
+      </div>
+      <div>
+        <label class="lbl" for="textColor">لون النص</label>
+        <input type="color" id="textColor" value="#5b3a29" style="padding:2px;height:44px" />
+      </div>
+    </div>
+
+    <div class="btns" style="margin-top:10px">
+      <span class="btn alt file-btn">رفع الشعار (صورة)
+        <input type="file" id="logoFile" accept="image/*" aria-label="رفع الشعار" />
+      </span>
+      <button class="btn ghost" id="logoClear" type="button" hidden>إزالة الشعار</button>
+    </div>
+
+    <div class="row2" style="margin-top:6px">
+      <div><label class="lbl" for="logoSize">حجم الشعار / النص</label>
+        <input class="range" type="range" id="logoSize" min="30" max="130" value="85" /></div>
+      <div></div>
+      <div><label class="lbl" for="posX">يمين / يسار</label>
+        <input class="range" type="range" id="posX" min="-45" max="45" value="0" /></div>
+      <div><label class="lbl" for="posY">أعلى / أسفل</label>
+        <input class="range" type="range" id="posY" min="-45" max="45" value="0" /></div>
+    </div>
+    <div class="note">المعاينة توضيحية وتقريبية؛ لا تمثّل المقاس أو لون الطباعة الفعلي.</div>
+  </section>
+
+  <section class="card" id="sec-options">
+    <h2><span class="step">2</span> المواصفات والكمية والطباعة</h2>
+    <div id="optionsHost"></div>
+  </section>
+
+  <section class="card" id="sec-estimate">
+    <h2><span class="step">3</span> التقدير التقريبي</h2>
+    <div id="estimateHost"></div>
+  </section>
+
+  <section class="card" id="sec-recs">
+    <h2><span class="step">💡</span> اقتراحات ذكية لطلبك</h2>
+    <div class="recs" id="recsHost"></div>
+  </section>
+
+</main>
+
+<div class="wrap">
+  <section id="sec-order">
+    <div class="order-grid">
+      <div class="card" id="summaryCard">
+        <div class="sum-title">
+          <h2 style="margin:0"><span class="step no-print">4</span> ملخص الطلب</h2>
+          <span class="hint" id="sumDate"></span>
+        </div>
+        <div id="summaryHost"></div>
+        <div class="btns no-print">
+          <button class="btn" id="btnPrint" type="button">طباعة / حفظ PDF</button>
+          <button class="btn alt" id="btnCopy" type="button">نسخ كنص</button>
+          <button class="btn green" id="btnWa" type="button">فتح واتساب بالنص</button>
+          <button class="btn danger" id="btnClear" type="button">مسح الطلب</button>
+        </div>
+      </div>
+
+      <div class="card no-print" id="inquiryCard">
+        <h2><span class="step">5</span> نموذج الاستفسار</h2>
+        <p class="hint" style="margin-top:0">تُحفظ هذه البيانات على جهازك فقط داخل المتصفح. <b>لا يتم إرسال أي شيء</b> إلى أي خادم؛ انسخ الملخص أو أرسله بنفسك.</p>
+        <div class="fgrid">
+          <div><label for="cName">الاسم</label><input type="text" id="cName" autocomplete="name" /></div>
+          <div><label for="cBiz">اسم المقهى / المطعم</label><input type="text" id="cBiz" /></div>
+          <div class="row2">
+            <div><label for="cPhone">رقم الجوال</label><input type="tel" id="cPhone" inputmode="tel" placeholder="05xxxxxxxx" autocomplete="tel" /></div>
+            <div><label for="cCity">المدينة</label><input type="text" id="cCity" placeholder="الرياض" /></div>
+          </div>
+          <div><label for="cEmail">البريد الإلكتروني (اختياري)</label><input type="email" id="cEmail" autocomplete="email" /></div>
+          <div><label for="cWhen">الموعد المطلوب للتسليم (اختياري)</label><input type="text" id="cWhen" placeholder="مثال: خلال أسبوعين" /></div>
+          <div><label for="cNotes">ملاحظات</label><textarea id="cNotes" placeholder="أي تفاصيل إضافية: ألوان، تصميم، مقاس خاص..."></textarea></div>
+        </div>
+        <div class="btns">
+          <button class="btn" id="btnSave" type="button">حفظ الطلب والبيانات على جهازي</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>أداة تقدير استرشادية — جميع القيم الرقمية في أعلى ملف الشيفرة قيم تجريبية قابلة للتعديل.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   ⚠️ قيم تجريبية (PLACEHOLDER) — كل الأسعار والمقاسات والمضاعفات والشرائح
+   أدناه أمثلة وهمية للتجربة فقط، وليست أسعار أي مورّد حقيقي.
+   عدّلها بحرية: كل التطبيق يقرأ من هذا القسم فقط.
+   ===================================================================== */
+
+/* ---- معلومات عامة (قيمة تجريبية) ---- */
+const BUSINESS_NAME   = 'اسم شركتك';              // يظهر في ملخص الطلب المطبوع
+const WHATSAPP_NUMBER = '';                         // مثال: '9665xxxxxxxx' (بدون + أو أصفار). اتركه فارغاً ليختار المستخدم جهة الاتصال
+const CURRENCY        = { code: 'SAR', symbol: 'ر.س' };   // العملة (ريال سعودي)
+const VAT_PERCENT     = 15;                         // ضريبة القيمة المضافة % (قيمة تجريبية — تأكد من النسبة الحالية)
+const ESTIMATE_RANGE  = { low: 0.90, high: 1.15 };  // نطاق التقدير حول السعر المحسوب (−10% إلى +15%) — قيمة تجريبية
+const QTY_ROUND_TO    = 100;                        // تقريب الكمية المقترحة لأقرب رقم
+const WASTE_PERCENT   = 10;                         // نسبة هدر/احتياطي تُضاف في حاسبة الكمية — قيمة تجريبية
+
+/* ---- أنواع الطباعة (قيم تجريبية) ----
+   mult  : مضاعف يُضرب في سعر الوحدة (1 = بدون زيادة)
+   setup : رسوم تجهيز لمرة واحدة (قوالب/فلاتر) بالريال — تُضرب في setupFactor الخاص بكل منتج
+   minQty: الحد الأدنى المقترح للكمية عند هذه الطباعة (تنبيه فقط، لا يمنع الطلب) */
+const PRINT_TYPES = [
+  { id: 'none',  label: 'بدون طباعة',       hint: 'منتج سادة',            mult: 1.00, setup: 0,   minQty: 0 },
+  { id: 'one',   label: 'لون واحد',         hint: 'نص أو شعار بلون واحد', mult: 1.12, setup: 150, minQty: 1000 },
+  { id: 'multi', label: 'متعدد الألوان',    hint: 'تصميم بعدة ألوان',     mult: 1.30, setup: 400, minQty: 2000 },
+  { id: 'logo',  label: 'شعار (Logo)',      hint: 'طباعة شعارك',          mult: 1.20, setup: 250, minQty: 1000 },
+];
+
+/* ---- شرائح الخصم على الكمية (تجريبية) ---- افتراضية لكل المنتجات، ويمكن تخصيصها داخل المنتج بخاصية tiers
+   min = أقل كمية للشريحة ، percent = نسبة الخصم على سعر الوحدة */
+const DEFAULT_TIERS = [
+  { min: 0,     percent: 0 },
+  { min: 2000,  percent: 5 },
+  { min: 5000,  percent: 10 },
+  { min: 10000, percent: 15 },
+];
+
+/* ---- المنتجات (قيم تجريبية) ----
+   سعر الوحدة = (base + مجموع add للخيارات المختارة) × حاصل ضرب mult للخيارات المختارة
+   ثم × مضاعف الطباعة ثم خصم الشريحة.
+   scale : حجم المنتج في المعاينة فقط (مجموعة size)   dims : أبعاد تقريبية للعرض فقط (قيم تجريبية) */
+const PRODUCTS = [
+  {
+    id: 'cups', name: 'أكواب ورقية', icon: '☕', unit: 'كوب',
+    base: 0, minQty: 1000, qtyStep: 500, defaultQty: 2000, qtyPresets: [1000, 2000, 5000, 10000],
+    setupFactor: 1, defaultSwatch: 'white', perDayLabel: 'عدد الأكواب المباعة يومياً',
+    groups: [
+      { id: 'size', label: 'المقاس', choices: [
+        { id: 'c4',  label: '4 أونصة',  dims: '≈ 120 مل', add: 0.10, scale: 0.72 },
+        { id: 'c8',  label: '8 أونصة',  dims: '≈ 240 مل', add: 0.16, scale: 0.84 },
+        { id: 'c12', label: '12 أونصة', dims: '≈ 355 مل', add: 0.22, scale: 0.95 },
+        { id: 'c16', label: '16 أونصة', dims: '≈ 475 مل', add: 0.29, scale: 1.05 },
+      ]},
+      { id: 'paper', label: 'نوع الجدار / الورق', choices: [
+        { id: 'single', label: 'جدار مفرد',   dims: 'للمشروبات الباردة والدافئة', mult: 1.00 },
+        { id: 'double', label: 'جدار مزدوج',  dims: 'عزل أفضل للساخن',          mult: 1.35 },
+        { id: 'ripple', label: 'ريبل (مموّج)', dims: 'عزل وملمس مميز',           mult: 1.50 },
+      ]},
+      { id: 'lid', label: 'الغطاء', choices: [
+        { id: 'none', label: 'بدون غطاء', add: 0 },
+        { id: 'with', label: 'مع غطاء مطابق', add: 0.06 },
+      ]},
+    ],
+  },
+  {
+    id: 'bags', name: 'أكياس ورقية', icon: '🛍️', unit: 'كيس',
+    base: 0, minQty: 1000, qtyStep: 500, defaultQty: 2000, qtyPresets: [1000, 2000, 5000, 10000],
+    setupFactor: 1.2, defaultSwatch: 'kraft', perDayLabel: 'عدد الأكياس المستخدمة يومياً',
+    groups: [
+      { id: 'size', label: 'المقاس', choices: [
+        { id: 'small',  label: 'صغير',  dims: '≈ 18×8×22 سم', add: 0.25, scale: 0.80 },
+        { id: 'medium', label: 'وسط',   dims: '≈ 26×12×32 سم', add: 0.40, scale: 0.92 },
+        { id: 'large',  label: 'كبير',  dims: '≈ 32×14×42 سم', add: 0.60, scale: 1.04 },
+      ]},
+      { id: 'paper', label: 'نوع الورق', choices: [
+        { id: 'kraft', label: 'كرافت بني', mult: 1.00 },
+        { id: 'white', label: 'أبيض',      mult: 1.10 },
+        { id: 'coated',label: 'ورق مصقول', mult: 1.30 },
+      ]},
+      { id: 'thick', label: 'السماكة', choices: [
+        { id: 'normal', label: 'عادي', mult: 1.00 },
+        { id: 'heavy',  label: 'سميك (للأوزان الأثقل)', mult: 1.20 },
+      ]},
+      { id: 'handle', label: 'المقبض', choices: [
+        { id: 'none',    label: 'بدون مقبض', add: 0 },
+        { id: 'flat',    label: 'مقبض مسطح', add: 0.10 },
+        { id: 'twisted', label: 'مقبض ملفوف', add: 0.15 },
+      ]},
+    ],
+  },
+  {
+    id: 'boxes', name: 'علب ورقية', icon: '📦', unit: 'علبة',
+    base: 0, minQty: 500, qtyStep: 250, defaultQty: 1000, qtyPresets: [500, 1000, 3000, 6000],
+    setupFactor: 1.5, defaultSwatch: 'kraft', perDayLabel: 'عدد العلب المستخدمة يومياً',
+    groups: [
+      { id: 'type', label: 'نوع العلبة', choices: [
+        { id: 'meal',     label: 'علبة وجبات',   dims: 'للوجبات الرئيسية', add: 0.00 },
+        { id: 'sweets',   label: 'علبة حلويات',  dims: 'للحلويات والمعجنات', add: 0.10 },
+        { id: 'sandwich', label: 'علبة ساندويتش', dims: 'مائلة الغطاء',     add: -0.05 },
+      ]},
+      { id: 'size', label: 'المقاس', choices: [
+        { id: 'small',  label: 'صغير', dims: '≈ 12×12×6 سم',  add: 0.40, scale: 0.84 },
+        { id: 'medium', label: 'وسط',  dims: '≈ 18×14×7 سم',  add: 0.60, scale: 0.94 },
+        { id: 'large',  label: 'كبير', dims: '≈ 24×18×8 سم',  add: 0.85, scale: 1.04 },
+      ]},
+      { id: 'paper', label: 'نوع الورق', choices: [
+        { id: 'kraft', label: 'كرافت', mult: 1.00 },
+        { id: 'white', label: 'كرتون أبيض', mult: 1.15 },
+        { id: 'corr',  label: 'مضلّع (تغليف أقوى)', mult: 1.40 },
+      ]},
+      { id: 'thick', label: 'السماكة', choices: [
+        { id: 'normal', label: 'عادي', mult: 1.00 },
+        { id: 'heavy',  label: 'سميك', mult: 1.20 },
+      ]},
+      { id: 'window', label: 'نافذة شفافة', choices: [
+        { id: 'no',  label: 'بدون نافذة', add: 0 },
+        { id: 'yes', label: 'مع نافذة',   add: 0.08 },
+      ]},
+    ],
+  },
+  {
+    id: 'wrap', name: 'ورق ساندويتش', icon: '🥪', unit: 'ورقة',
+    base: 0, minQty: 5000, qtyStep: 1000, defaultQty: 10000, qtyPresets: [5000, 10000, 20000, 50000],
+    setupFactor: 0.6, defaultSwatch: 'cream', perDayLabel: 'عدد الساندويتشات المباعة يومياً',
+    tiers: [ { min: 0, percent: 0 }, { min: 10000, percent: 6 }, { min: 30000, percent: 12 }, { min: 60000, percent: 18 } ],
+    groups: [
+      { id: 'size', label: 'مقاس الورقة', choices: [
+        { id: 'small',  label: 'صغير', dims: '≈ 25×35 سم', add: 0.030, scale: 0.78 },
+        { id: 'medium', label: 'وسط',  dims: '≈ 30×40 سم', add: 0.045, scale: 0.90 },
+        { id: 'large',  label: 'كبير', dims: '≈ 35×50 سم', add: 0.065, scale: 1.02 },
+      ]},
+      { id: 'paper', label: 'نوع الورق', choices: [
+        { id: 'butter', label: 'ورق زبدة', mult: 1.00 },
+        { id: 'grease', label: 'مقاوم للدهون', mult: 1.20 },
+        { id: 'kraft',  label: 'كرافت مبطّن', mult: 1.35 },
+      ]},
+    ],
+  },
+];
+
+/* ---- ألوان المعاينة (للتوضيح فقط، لا تؤثر على السعر) ---- */
+const SWATCHES = [
+  { id: 'white', label: 'أبيض',  hex: '#ffffff' },
+  { id: 'cream', label: 'كريمي', hex: '#f1e3cb' },
+  { id: 'kraft', label: 'كرافت', hex: '#b98a5e' },
+  { id: 'brown', label: 'بني',   hex: '#5b3a29' },
+  { id: 'green', label: 'أخضر',  hex: '#3f6b4f' },
+  { id: 'black', label: 'أسود',  hex: '#2b2623' },
+];
+
+/* ---- إعدادات الاقتراحات الذكية (قيم تجريبية) ---- */
+const RECO = {
+  cupsPerBag: 2,            // كم كوب يُقدَّم تقريباً في الكيس الواحد
+  wrapPerCup: 0.5,          // ورقة ساندويتش لكل كوب (مثلاً ساندويتش مع كل مشروبين)
+  cupToBag:  { c4: 'small', c8: 'small', c12: 'medium', c16: 'medium' },   // الكوب -> مقاس الكيس المناسب
+  bagToCup:  { small: 'c8', medium: 'c12', large: 'c16' },                  // الكيس -> مقاس الكوب المناسب
+  cupToWrap: { c4: 'small', c8: 'small', c12: 'medium', c16: 'medium' },
+  boxToBag:  { small: 'small', medium: 'medium', large: 'large' },
+  suggestPrintFrom: 5000,   // نقترح الطباعة عند كميات كبيرة من هذا الرقم
+  tierHintWithin: 0.5,      // نُنبّه للشريحة التالية إن كانت ضمن +50% من الكمية الحالية
+};
+
+/* =====================================================================
+   نهاية القيم القابلة للتعديل — لا تحتاج لتعديل ما بعدها لتغيير الأسعار
+   ===================================================================== */
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nf = (n, max = 2, min = 0) => Number(n).toLocaleString('en-US', { minimumFractionDigits: min, maximumFractionDigits: max });
+const money = (n) => `${nf(n, 2, 2)} ${CURRENCY.symbol}`;
+const unitMoney = (n) => `${nf(n, 3, 2)} ${CURRENCY.symbol}`;
+const getProduct = (id) => PRODUCTS.find((p) => p.id === id) || PRODUCTS[0];
+const getPrint = (id) => PRINT_TYPES.find((p) => p.id === id) || PRINT_TYPES[0];
+const dimsHtml = (d) => esc(d).replace(/(\d+(?:\s*×\s*\d+)+)/g, '<bdi dir="ltr">$1</bdi>');
+const roundUp = (n, to = QTY_ROUND_TO) => Math.ceil(n / to) * to;
+
+/* ---------- الحالة ---------- */
+const LS_KEY = 'specflow.pricing.v1';
+const state = {
+  productId: 'cups', sel: {}, qty: 2000, print: 'none',
+  swatch: 'white', brandText: '', textColor: '#5b3a29', textColorTouched: false,
+  logo: null, logoSize: 85, posX: 0, posY: 0,
+  order: [], customer: {},
+};
+
+function defaultSel(p) {
+  const s = {};
+  p.groups.forEach((g) => { s[g.id] = g.choices[0].id; });
+  return s;
+}
+function choiceOf(p, sel, gid) {
+  const g = p.groups.find((x) => x.id === gid);
+  if (!g) return null;
+  return g.choices.find((c) => c.id === sel[gid]) || g.choices[0];
+}
+function selectProduct(id) {
+  const p = getProduct(id);
+  state.productId = p.id;
+  state.sel = defaultSel(p);
+  state.qty = p.defaultQty;
+  state.swatch = p.defaultSwatch;
+  autoTextColor();
+}
+function autoTextColor() {
+  if (state.textColorTouched) return;
+  const dark = ['brown', 'green', 'black'].includes(state.swatch);
+  state.textColor = dark ? '#ffffff' : '#5b3a29';
+  $('#textColor').value = state.textColor;
+}
+
+/* ---------- محرك التسعير ---------- */
+function tiersOf(p) { return [...(p.tiers || DEFAULT_TIERS)].sort((a, b) => a.min - b.min); }
+function tierFor(p, qty) {
+  let cur = { min: 0, percent: 0 };
+  tiersOf(p).forEach((t) => { if (qty >= t.min) cur = t; });
+  return cur;
+}
+function nextTierFor(p, qty) {
+  const cur = tierFor(p, qty);
+  return tiersOf(p).find((t) => t.min > qty && t.percent > cur.percent) || null;
+}
+function priceItem(item) {
+  const p = getProduct(item.productId);
+  const qty = Math.max(0, Math.floor(Number(item.qty) || 0));
+  let add = Number(p.base) || 0, mult = 1;
+  p.groups.forEach((g) => {
+    const c = choiceOf(p, item.sel, g.id);
+    add += Number(c.add) || 0;
+    mult *= c.mult === undefined ? 1 : Number(c.mult);
+  });
+  const pr = getPrint(item.print);
+  const baseUnit = Math.max(0, add * mult);
+  const printedUnit = baseUnit * pr.mult;
+  const tier = tierFor(p, qty);
+  const discountUnit = printedUnit * tier.percent / 100;
+  const unit = printedUnit - discountUnit;
+  const goods = unit * qty;
+  const setup = pr.setup * (p.setupFactor ?? 1);
+  const subtotal = goods + setup;
+  const vat = subtotal * VAT_PERCENT / 100;
+  const total = subtotal + vat;
+  const warnings = [];
+  if (qty <= 0) warnings.push('أدخل كمية صحيحة.');
+  else {
+    if (qty < p.minQty) warnings.push(`الكمية أقل من الحد الأدنى المقترح للمنتج (${nf(p.minQty)} ${p.unit}) — قد يختلف السعر أو لا يتوفر.`);
+    if (pr.minQty && qty < pr.minQty) warnings.push(`الطباعة (${pr.label}) تتطلب عادةً كمية لا تقل عن ${nf(pr.minQty)} ${p.unit}.`);
+  }
+  return { p, qty, pr, baseUnit, printedUnit, tier, discountUnit, unit, goods, setup, subtotal, vat, total, warnings,
+    low: total * ESTIMATE_RANGE.low, high: total * ESTIMATE_RANGE.high };
+}
+const currentItem = () => ({ productId: state.productId, sel: { ...state.sel }, qty: state.qty, print: state.print });
+
+function describe(item) {
+  const p = getProduct(item.productId);
+  const parts = p.groups.map((g) => choiceOf(p, item.sel, g.id)).map((c, i) => {
+    const g = p.groups[i];
+    return `${g.label}: ${c.label}`;
+  });
+  return { title: p.name, parts, printLabel: getPrint(item.print).label };
+}
+
+/* ---------- الاقتراحات (قواعد قابلة للإضافة) ----------
+   كل قاعدة دالة تُرجع اقتراحاً أو مصفوفة اقتراحات أو null.
+   action: setOption | setQty | setPrint | addItem */
+function mkItem(productId, partialSel, qty, print = 'none') {
+  const p = getProduct(productId);
+  return { productId, sel: { ...defaultSel(p), ...partialSel }, qty: Math.max(p.minQty, roundUp(qty)), print };
+}
+const RULES = [
+  // أكواب -> الغطاء
+  (c) => {
+    if (c.p.id !== 'cups') return null;
+    const size = choiceOf(c.p, state.sel, 'size');
+    if (state.sel.lid === 'none') return { icon: '🥤', title: `غطاء مناسب لكوب ${size.label}`,
+      text: 'الأغطية مهمة للطلبات الخارجية والتوصيل. الغطاء المطابق يُضاف بنفس كمية الأكواب.',
+      action: { type: 'setOption', group: 'lid', choice: 'with', label: 'إضافة الغطاء' } };
+    return { icon: '✅', title: `الغطاء مطابق لكوب ${size.label}`, text: 'تم احتساب غطاء بنفس عدد الأكواب.' };
+  },
+  // أكواب -> كيس + ورق ساندويتش
+  (c) => {
+    if (c.p.id !== 'cups' || c.qty <= 0) return null;
+    const cup = state.sel.size;
+    const out = [];
+    const bagSize = RECO.cupToBag[cup];
+    if (bagSize) {
+      const it = mkItem('bags', { size: bagSize }, c.qty / RECO.cupsPerBag);
+      out.push({ icon: '🛍️', title: 'كيس مناسب لطلبات التوصيل',
+        text: `لطلب ${nf(c.qty)} كوب، يُقترح كيس بمقاس "${choiceOf(getProduct('bags'), it.sel, 'size').label}" بكمية تقريبية ${nf(it.qty)} (افتراض: كيس لكل ${RECO.cupsPerBag} أكواب).`,
+        action: { type: 'addItem', item: it, label: 'إضافة الأكياس للطلب' } });
+    }
+    const wSize = RECO.cupToWrap[cup];
+    if (wSize) {
+      const it = mkItem('wrap', { size: wSize }, c.qty * RECO.wrapPerCup);
+      out.push({ icon: '🥪', title: 'ورق ساندويتش يكمّل المشروبات',
+        text: `إن كنت تقدّم ساندويتشات، يُقترح ورق بمقاس "${choiceOf(getProduct('wrap'), it.sel, 'size').label}" بكمية تقريبية ${nf(it.qty)} ورقة.`,
+        action: { type: 'addItem', item: it, label: 'إضافة ورق الساندويتش' } });
+    }
+    return out;
+  },
+  // أكياس -> أكواب + ورق
+  (c) => {
+    if (c.p.id !== 'bags' || c.qty <= 0) return null;
+    const cup = RECO.bagToCup[state.sel.size];
+    const out = [];
+    if (cup) {
+      const it = mkItem('cups', { size: cup, lid: 'with' }, c.qty * RECO.cupsPerBag);
+      out.push({ icon: '☕', title: 'أكواب بغطاء تناسب هذا الكيس',
+        text: `كيس "${choiceOf(c.p, state.sel, 'size').label}" يناسب غالباً أكواب ${choiceOf(getProduct('cups'), it.sel, 'size').label} (${nf(it.qty)} كوب تقريباً).`,
+        action: { type: 'addItem', item: it, label: 'إضافة الأكواب للطلب' } });
+    }
+    const it2 = mkItem('wrap', { size: 'medium' }, c.qty);
+    out.push({ icon: '🥪', title: 'ورق ساندويتش للتغليف داخل الكيس',
+      text: `كمية تقريبية ${nf(it2.qty)} ورقة تغطي أغلب طلبات الأكياس.`,
+      action: { type: 'addItem', item: it2, label: 'إضافة ورق الساندويتش' } });
+    return out;
+  },
+  // علب -> كيس (+ ورق ساندويتش لعلب الساندويتش)
+  (c) => {
+    if (c.p.id !== 'boxes' || c.qty <= 0) return null;
+    const out = [];
+    const bs = RECO.boxToBag[state.sel.size];
+    const it = mkItem('bags', { size: bs }, c.qty);
+    out.push({ icon: '🛍️', title: 'كيس لحمل العلب',
+      text: `كيس بمقاس "${choiceOf(getProduct('bags'), it.sel, 'size').label}" بكمية ${nf(it.qty)} (كيس لكل علبة تقريباً).`,
+      action: { type: 'addItem', item: it, label: 'إضافة الأكياس' } });
+    if (state.sel.type === 'sandwich') {
+      const w = mkItem('wrap', { size: 'small' }, c.qty);
+      out.push({ icon: '🥪', title: 'ورق ساندويتش داخل العلبة',
+        text: `لف الساندويتش بورقة داخل العلبة يحافظ على النظافة والدفء. الكمية المقترحة ${nf(w.qty)} ورقة.`,
+        action: { type: 'addItem', item: w, label: 'إضافة ورق الساندويتش' } });
+    }
+    return out;
+  },
+  // ورق ساندويتش -> علب أو أكياس
+  (c) => {
+    if (c.p.id !== 'wrap' || c.qty <= 0) return null;
+    const b = mkItem('boxes', { type: 'sandwich', size: 'small' }, c.qty / 4);
+    return { icon: '📦', title: 'علب ساندويتش للتقديم الخارجي',
+      text: `لطلبات التوصيل، يُقترح علب ساندويتش بكمية تقريبية ${nf(b.qty)} (افتراض: علبة لكل 4 أوراق).`,
+      action: { type: 'addItem', item: b, label: 'إضافة العلب' } };
+  },
+  // الشريحة التالية
+  (c) => {
+    const nt = nextTierFor(c.p, c.qty);
+    if (!nt || c.qty <= 0 || nt.min > c.qty * (1 + RECO.tierHintWithin)) return null;
+    return { icon: '📉', title: `خصم كمية أعلى (${nt.percent}%)`,
+      text: `بزيادة ${nf(nt.min - c.qty)} ${c.p.unit} (الإجمالي ${nf(nt.min)}) تنتقل إلى شريحة خصم ${nt.percent}%.`,
+      action: { type: 'setQty', qty: nt.min, label: `اضبط الكمية على ${nf(nt.min)}` } };
+  },
+  // الطباعة
+  (c) => {
+    if (state.print === 'none' && c.qty >= RECO.suggestPrintFrom)
+      return { icon: '🎨', title: 'فكّر بطباعة شعارك',
+        text: 'مع كمية كبيرة تصبح تكلفة التجهيز موزعة على عدد أكبر من الوحدات، وتعزّز هوية علامتك.',
+        action: { type: 'setPrint', print: 'logo', label: 'جرّب طباعة الشعار' } };
+    if (state.print === 'logo' && !state.logo)
+      return { icon: '🖼️', title: 'ارفع شعارك للمعاينة', text: 'استخدم زر "رفع الشعار" في قسم المعاينة لترى شكل التصميم على المنتج.' };
+    return null;
+  },
+];
+
+/* ---------- الرسم (SVG) ---------- */
+const hexToRgb = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const mix = (hex, to, k) => { const a = hexToRgb(hex), b = to; return '#' + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+const darken = (h, k) => mix(h, [0, 0, 0], k);
+const lighten = (h, k) => mix(h, [255, 255, 255], k);
+
+function brandMarkup(cx, cy, w, h, opts = {}) {
+  const hasLogo = !!state.logo;
+  const text = state.brandText.trim() || (hasLogo ? '' : 'اسم علامتك');
+  const printed = state.print !== 'none';
+  const fill = state.print === 'multi' ? 'url(#multiGrad)' : state.textColor;
+  const s = state.logoSize / 100;
+  const ox = opts.noOffset ? 0 : state.posX, oy = opts.noOffset ? 0 : state.posY;
+  let inner = '';
+  if (hasLogo) {
+    const ih = text ? h * 0.66 : h;
+    inner += `<image href="${state.logo}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${ih}" preserveAspectRatio="xMidYMid meet"/>`;
+  }
+  if (text) {
+    const len = Math.max(text.length, 4);
+    const fs = Math.min(h * (hasLogo ? 0.22 : 0.34), (w * 2.5) / len);
+    const ty = hasLogo ? h * 0.42 : fs * 0.35;
+    inner += `<text x="0" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${fill}" font-family="Segoe UI,Tahoma,sans-serif">${esc(text)}</text>`;
+  }
+  return `<g transform="translate(${cx + ox} ${cy + oy}) scale(${s})" opacity="${printed ? 1 : 0.22}">${inner}</g>`;
+}
+
+function previewSvg() {
+  const p = getProduct(state.productId);
+  const sizeC = choiceOf(p, state.sel, 'size');
+  const sc = sizeC?.scale || 1;
+  const color = (SWATCHES.find((s) => s.id === state.swatch) || SWATCHES[0]).hex;
+  const edge = darken(color, 0.22), dark = darken(color, 0.12), light = lighten(color, 0.35);
+  const defs = `<defs>
+    <linearGradient id="multiGrad" x1="0" x2="1"><stop offset="0" stop-color="#e2552b"/><stop offset=".35" stop-color="#e8a33a"/><stop offset=".7" stop-color="#3f8f5a"/><stop offset="1" stop-color="#2b6cb0"/></linearGradient>
+    <linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset=".65" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>`;
+  let body = '';
+  if (p.id === 'cups') {
+    const lid = state.sel.lid === 'with';
+    const paper = state.sel.paper;
+    let ripples = '';
+    if (paper === 'ripple') for (let y = 96; y < 270; y += 12) ripples += `<path d="M${90 + (y - 84) * 0.083} ${y} H${210 - (y - 84) * 0.083}" stroke="rgba(0,0,0,.13)" stroke-width="3" fill="none"/>`;
+    const dbl = paper === 'double' ? `<path d="M92 130 L208 130 L204 205 L96 205 Z" fill="${dark}" opacity=".25"/>` : '';
+    body = `${defs}<clipPath id="cl"><path d="M92 84 L208 84 L192 276 L108 276 Z"/></clipPath></defs>
+      <ellipse cx="150" cy="288" rx="${74 * sc}" ry="8" fill="rgba(60,35,20,.16)"/>
+      <g transform="translate(150 276) scale(${sc}) translate(-150 -276)">
+        <path d="M92 84 L208 84 L192 276 L108 276 Z" fill="${color}" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/>
+        ${dbl}${ripples}
+        <g clip-path="url(#cl)">${brandMarkup(150, 180, 84, 90)}<rect x="80" y="70" width="140" height="210" fill="url(#shade)"/></g>
+        <rect x="86" y="76" width="128" height="12" rx="6" fill="${dark}" stroke="${edge}" stroke-width="1.5"/>
+        ${lid ? `<rect x="82" y="60" width="136" height="18" rx="8" fill="#3b2c25"/><rect x="98" y="46" width="104" height="16" rx="7" fill="#4a3830"/><rect x="170" y="52" width="18" height="4" rx="2" fill="#2a1f1a"/>` : ''}
+      </g>`;
+  } else if (p.id === 'bags') {
+    const h = state.sel.handle;
+    const handle = h === 'none' ? '' : `<path d="M118 112 C118 52 182 52 182 112" fill="none" stroke="${h === 'twisted' ? '#7a5440' : '#6b4a33'}" stroke-width="${h === 'flat' ? 9 : 5}" ${h === 'twisted' ? 'stroke-dasharray="7 3"' : ''} stroke-linecap="round"/>`;
+    body = `${defs}<clipPath id="cl"><rect x="64" y="110" width="146" height="170" rx="3"/></clipPath></defs>
+      <ellipse cx="150" cy="290" rx="${90 * sc}" ry="8" fill="rgba(60,35,20,.16)"/>
+      <g transform="translate(150 280) scale(${sc}) translate(-150 -280)">
+        ${handle}
+        <polygon points="210,110 238,98 238,268 210,280" fill="${dark}" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="64" y="110" width="146" height="170" rx="3" fill="${color}" stroke="${edge}" stroke-width="2"/>
+        <g clip-path="url(#cl)">${brandMarkup(137, 200, 100, 100)}<rect x="64" y="110" width="146" height="170" fill="url(#shade)"/></g>
+        <rect x="64" y="110" width="146" height="14" fill="${dark}" opacity=".5"/>
+        <path d="M64 270 H210" stroke="${edge}" stroke-width="1.5" opacity=".6"/>
+      </g>`;
+  } else if (p.id === 'boxes') {
+    const t = state.sel.type;
+    const g = { meal: { w: 160, hL: 62, hR: 62, d: 70 }, sweets: { w: 118, hL: 80, hR: 80, d: 88 }, sandwich: { w: 150, hL: 96, hR: 42, d: 60 } }[t] || { w: 150, hL: 70, hR: 70, d: 70 };
+    const dx = g.d * 0.6, dy = g.d * 0.42, yb = 250, x0 = 150 - (g.w + dx) / 2;
+    const A = [x0, yb - g.hL], B = [x0 + g.w, yb - g.hR], D = [A[0] + dx, A[1] - dy];
+    const P = (u, v) => [A[0] + u * (B[0] - A[0]) + v * (D[0] - A[0]), A[1] + u * (B[1] - A[1]) + v * (D[1] - A[1])].map((n) => n.toFixed(1)).join(',');
+    const front = `${x0},${yb} ${x0 + g.w},${yb} ${B[0]},${B[1]} ${A[0]},${A[1]}`;
+    const top = `${A.join(',')} ${B.join(',')} ${B[0] + dx},${B[1] - dy} ${D.join(',')}`;
+    const side = `${B.join(',')} ${B[0] + dx},${B[1] - dy} ${B[0] + dx},${yb - dy} ${B[0]},${yb}`;
+    const win = state.sel.window === 'yes' ? `<polygon points="${P(.18, .2)} ${P(.82, .2)} ${P(.82, .8)} ${P(.18, .8)}" fill="rgba(255,255,255,.55)" stroke="${edge}" stroke-width="1.5"/>` : '';
+    const midH = (g.hL + g.hR) / 2;
+    body = `${defs}<clipPath id="cl"><polygon points="${front}"/></clipPath></defs>
+      <ellipse cx="150" cy="${yb + 8}" rx="${(g.w + dx) / 2 + 10}" ry="9" fill="rgba(60,35,20,.16)"/>
+      <g transform="translate(150 ${yb}) scale(${sc}) translate(-150 -${yb})">
+        <polygon points="${side}" fill="${dark}" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="${top}" fill="${light}" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/>
+        ${win}
+        <polygon points="${front}" fill="${color}" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/>
+        <g clip-path="url(#cl)">${brandMarkup(x0 + g.w / 2, yb - midH / 2 - 2, g.w * 0.6, Math.min(midH * 0.8, 62))}<rect x="${x0}" y="${yb - g.hL - 4}" width="${g.w}" height="${g.hL + 8}" fill="url(#shade)"/></g>
+      </g>`;
+  } else {
+    const s = 196 * sc, f = 50 * sc, x = 150 - s / 2, y = 160 - s / 2;
+    let tiles = '';
+    const step = s / 3;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const cx = x + step * (c - 0.5 + (r % 2 ? 0.5 : 0)) + step * 0.5;
+      const cy = y + step * (r - 0.5) + step * 0.5;
+      tiles += brandMarkup(cx, cy, step * 0.8, step * 0.6, { noOffset: true });
+    }
+    const grease = state.sel.paper === 'grease' ? `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="url(#shade)" opacity=".6"/>` : '';
+    body = `${defs}<clipPath id="cl"><polygon points="${x},${y} ${x + s - f},${y} ${x + s},${y + f} ${x + s},${y + s} ${x},${y + s}"/></clipPath></defs>
+      <g transform="rotate(-5 150 160)">
+        <polygon points="${x + 6},${y + 10} ${x + s - f + 6},${y + 10} ${x + s + 6},${y + f + 10} ${x + s + 6},${y + s + 10} ${x + 6},${y + s + 10}" fill="rgba(60,35,20,.15)"/>
+        <polygon points="${x},${y} ${x + s - f},${y} ${x + s},${y + f} ${x + s},${y + s} ${x},${y + s}" fill="${color}" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/>
+        <g clip-path="url(#cl)"><g transform="translate(${state.posX * 0.5} ${state.posY * 0.5})">${tiles}</g>${grease}</g>
+        <polygon points="${x + s - f},${y} ${x + s},${y + f} ${x + s - f},${y + f}" fill="${dark}" stroke="${edge}" stroke-width="2" stroke-linejoin="round"/>
+      </g>`;
+  }
+  return `<svg viewBox="0 0 300 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="معاينة ${esc(p.name)}">${body}</svg>`;
+}
+
+/* ---------- التصيير ---------- */
+function renderProducts() {
+  $('#productCards').innerHTML = PRODUCTS.map((p) =>
+    `<button type="button" class="pcard" data-product="${p.id}" aria-pressed="${p.id === state.productId}"><span class="ic">${p.icon}</span><span class="nm">${esc(p.name)}</span></button>`).join('');
+}
+function renderSwatches() {
+  $('#swatches').innerHTML = SWATCHES.map((s) =>
+    `<button type="button" class="sw" data-swatch="${s.id}" title="${s.label}" aria-label="${s.label}" aria-pressed="${s.id === state.swatch}" style="background:${s.hex}"></button>`).join('');
+}
+function renderOptions() {
+  const p = getProduct(state.productId);
+  let h = '';
+  p.groups.forEach((g) => {
+    h += `<div class="lbl">${esc(g.label)}</div><div class="chips">` + g.choices.map((c) =>
+      `<button type="button" class="chip" data-group="${g.id}" data-choice="${c.id}" aria-pressed="${state.sel[g.id] === c.id}">${esc(c.label)}${c.dims ? `<small>${dimsHtml(c.dims)}</small>` : ''}</button>`).join('') + '</div>';
+  });
+  h += `<div class="lbl">الطباعة</div><div class="chips">` + PRINT_TYPES.map((t) =>
+    `<button type="button" class="chip" data-print="${t.id}" aria-pressed="${state.print === t.id}">${esc(t.label)}<small>${esc(t.hint)}</small></button>`).join('') + '</div>';
+  h += `<label class="lbl" for="qty">الكمية (${esc(p.unit)})</label>
+    <div class="qty-row"><button type="button" class="sq" data-step="-1" aria-label="إنقاص">−</button>
+    <input type="number" id="qty" inputmode="numeric" min="1" step="${p.qtyStep}" value="${state.qty}" />
+    <button type="button" class="sq" data-step="1" aria-label="زيادة">+</button></div>
+    <div class="chips" style="margin-top:8px">${p.qtyPresets.map((q) => `<button type="button" class="chip" data-qty="${q}" style="min-height:36px;padding:4px 14px">${nf(q)}</button>`).join('')}</div>
+    <div class="hint" style="margin-top:6px">الحد الأدنى المقترح للمنتج: ${nf(p.minQty)} ${esc(p.unit)} (قيمة تجريبية)</div>
+    <details class="helper"><summary>لا تعرف الكمية؟ احسبها من استهلاكك</summary>
+      <div class="helper-grid">
+        <div><label class="lbl" style="margin-top:0" for="hDay">${esc(p.perDayLabel)}</label><input type="number" id="hDay" inputmode="numeric" min="0" placeholder="مثال: 120" /></div>
+        <div><label class="lbl" style="margin-top:0" for="hDays">مدة التخزين</label>
+          <select id="hDays"><option value="7">أسبوع</option><option value="14">أسبوعان</option><option value="30" selected>شهر</option><option value="60">شهران</option><option value="90">3 أشهر</option></select></div>
+      </div>
+      <div class="helper-res" id="hRes">أدخل الاستهلاك اليومي لحساب الكمية.</div>
+      <div class="hint">يُضاف ${WASTE_PERCENT}% احتياطي للهدر، ثم تُقرّب لأقرب ${nf(QTY_ROUND_TO)}.</div>
+      <div class="btns"><button type="button" class="btn alt" id="hUse" disabled>استخدم هذه الكمية</button></div>
+    </details>`;
+  $('#optionsHost').innerHTML = h;
+}
+function renderEstimate() {
+  const r = priceItem(currentItem());
+  const rows = [
+    [`سعر الوحدة بعد الطباعة (قبل الخصم)`, unitMoney(r.printedUnit)],
+    r.tier.percent ? [`خصم الكمية (${r.tier.percent}%)`, `<span class="neg">− ${unitMoney(r.discountUnit)}</span>`] : null,
+    [`سعر الوحدة التقريبي`, unitMoney(r.unit)],
+    [`${nf(r.qty)} × ${esc(r.p.unit)}`, money(r.goods)],
+    r.setup ? [`رسوم تجهيز الطباعة (مرة واحدة)`, money(r.setup)] : null,
+    [`المجموع قبل الضريبة`, money(r.subtotal)],
+    [`ضريبة القيمة المضافة (${VAT_PERCENT}%)`, money(r.vat)],
+  ].filter(Boolean);
+  const nt = nextTierFor(r.p, r.qty);
+  $('#estimateHost').innerHTML = `
+    <div class="price-hero"><span class="tag">تقدير استرشادي — ليس عرض سعر</span>
+      <div class="big">${r.qty > 0 ? `${nf(r.low, 0)} – ${nf(r.high, 0)} ${CURRENCY.symbol}` : '—'}</div>
+      <div class="hint">النطاق التقريبي شامل الضريبة · القيمة المحسوبة: <b>${money(r.total)}</b></div></div>
+    <table class="bd">${rows.map((x) => `<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join('')}
+      <tr class="total"><td>الإجمالي التقريبي شامل الضريبة</td><td>${money(r.total)}</td></tr></table>
+    ${r.warnings.map((w) => `<div class="warn">⚠ ${esc(w)}</div>`).join('')}
+    ${nt && r.qty > 0 ? `<div class="note">💡 عند ${nf(nt.min)} ${esc(r.p.unit)} أو أكثر يصبح خصم الكمية ${nt.percent}%.</div>` : ''}
+    <div class="note">السعر تقديري وقد يتغير حسب المورّد والتصميم وتوفر الخامات. جميع القيم الحالية تجريبية.</div>
+    <div class="btns"><button type="button" class="btn" id="btnAdd" ${r.qty > 0 ? '' : 'disabled'}>＋ إضافة إلى الطلب</button></div>`;
+}
+function renderRecs() {
+  const ctx = { p: getProduct(state.productId), qty: Math.floor(Number(state.qty) || 0) };
+  const recs = [];
+  RULES.forEach((fn) => { try { const r = fn(ctx); if (r) recs.push(...[].concat(r)); } catch (e) { /* قاعدة معطّلة */ } });
+  window.__recs = recs;
+  $('#recsHost').innerHTML = recs.length ? recs.map((r, i) => `
+    <div class="rec"><div class="ri">${r.icon}</div><div><h3>${esc(r.title)}</h3><p>${esc(r.text)}</p>
+    ${r.action ? `<button type="button" class="btn alt" data-rec="${i}">${esc(r.action.label)}</button>` : ''}</div></div>`).join('')
+    : '<div class="empty">لا توجد اقتراحات حالياً.</div>';
+}
+function renderPreview() {
+  $('#svgHost').innerHTML = previewSvg();
+  const msgs = [];
+  if (state.print === 'none') msgs.push('اختر نوع طباعة ليظهر الشعار/النص بوضوح (حالياً تظهر معاينة باهتة).');
+  if (state.print === 'multi') msgs.push('النص بتدرّج ألوان للتوضيح — الألوان الفعلية تحددها مع المورّد.');
+  $('#previewHint').textContent = msgs.join(' ');
+}
+function renderSummary() {
+  const items = state.order.map((it) => ({ it, r: priceItem(it) }));
+  const sub = items.reduce((s, x) => s + x.r.subtotal, 0);
+  const vat = sub * VAT_PERCENT / 100, tot = sub + vat;
+  const c = state.customer;
+  const cust = [['الاسم', c.name], ['المقهى/المطعم', c.biz], ['الجوال', c.phone], ['المدينة', c.city], ['البريد', c.email], ['موعد التسليم', c.when]].filter((x) => x[1]);
+  $('#sumDate').textContent = new Date().toLocaleDateString('ar-u-nu-latn-ca-gregory', { year: 'numeric', month: 'long', day: 'numeric' });
+  $('#summaryHost').innerHTML = `
+    <div class="print-only" style="margin-bottom:10px"><h1 style="font-size:1.4rem">${esc(BUSINESS_NAME)} — ملخص طلب تقديري</h1></div>
+    ${cust.length ? `<div class="cust">${cust.map((x) => `<b>${x[0]}:</b> ${esc(x[1])}`).join(' &nbsp;·&nbsp; ')}${c.notes ? `<br><b>ملاحظات:</b> ${esc(c.notes)}` : ''}</div>` : ''}
+    ${items.length ? `<table class="items" style="margin-top:10px"><thead><tr><th>#</th><th>البند</th><th class="num">الكمية</th><th class="num">سعر الوحدة</th><th class="num">المجموع</th><th class="no-print"></th></tr></thead><tbody>
+      ${items.map((x, i) => { const d = describe(x.it); return `<tr><td>${i + 1}</td><td><b><span class="mi">${i + 1}. </span>${esc(d.title)}</b><br><span class="hint">${esc(d.parts.join(' · '))}<br>الطباعة: ${esc(d.printLabel)}${x.it.print !== 'none' && state.brandText ? ` — «${esc(state.brandText)}»` : ''}${x.r.setup ? `<br>تشمل رسوم تجهيز ${money(x.r.setup)} (مرة واحدة)` : ''}${x.r.tier.percent ? `<br>خصم كمية ${x.r.tier.percent}%` : ''}</span></td>
+        <td class="num" data-l="الكمية">${nf(x.r.qty)}</td><td class="num" data-l="سعر الوحدة">${unitMoney(x.r.unit)}</td><td class="num" data-l="المجموع"><b>${money(x.r.subtotal)}</b></td>
+        <td class="no-print"><button class="x" data-remove="${i}" aria-label="حذف البند">✕</button></td></tr>`; }).join('')}</tbody></table>
+      <div class="tot"><div><span>المجموع قبل الضريبة</span><b>${money(sub)}</b></div>
+        <div><span>ضريبة القيمة المضافة (${VAT_PERCENT}%)</span><b>${money(vat)}</b></div>
+        <div class="g"><span>الإجمالي التقريبي</span><span>${money(tot)}</span></div>
+        <div class="hint">النطاق التقريبي: ${nf(tot * ESTIMATE_RANGE.low, 0)} – ${nf(tot * ESTIMATE_RANGE.high, 0)} ${CURRENCY.symbol}</div></div>`
+      : '<div class="empty">لم تُضف أي بنود بعد.<br>اضبط المواصفات ثم اضغط «إضافة إلى الطلب».</div>'}
+    <div class="note">⚠ هذه أسعار تقديرية واسترشادية فقط وليست عرض سعر نهائي، ومبنية على قيم تجريبية. السعر النهائي يؤكده المورّد.</div>`;
+}
+function renderAll() { renderProducts(); renderSwatches(); renderOptions(); renderPreview(); renderEstimate(); renderRecs(); renderSummary(); }
+function renderLive() { renderPreview(); renderEstimate(); renderRecs(); }
+
+/* ---------- نص الملخص ---------- */
+function summaryText() {
+  const items = state.order.map((it) => ({ it, r: priceItem(it) }));
+  const sub = items.reduce((s, x) => s + x.r.subtotal, 0), vat = sub * VAT_PERCENT / 100, tot = sub + vat;
+  const c = state.customer, L = [];
+  L.push(`*طلب تقديري — ${BUSINESS_NAME}*`);
+  const cu = [['الاسم', c.name], ['المقهى/المطعم', c.biz], ['الجوال', c.phone], ['المدينة', c.city], ['البريد', c.email], ['موعد التسليم', c.when]].filter((x) => x[1]);
+  cu.forEach((x) => L.push(`${x[0]}: ${x[1]}`));
+  L.push('');
+  items.forEach((x, i) => {
+    const d = describe(x.it);
+    L.push(`*${i + 1}) ${d.title}*`);
+    d.parts.forEach((p) => L.push(`- ${p}`));
+    L.push(`- الطباعة: ${d.printLabel}${x.it.print !== 'none' && state.brandText ? ` (${state.brandText})` : ''}`);
+    L.push(`- الكمية: ${nf(x.r.qty)} ${x.r.p.unit}`);
+    L.push(`- سعر الوحدة التقريبي: ${unitMoney(x.r.unit)}`);
+    if (x.r.setup) L.push(`- رسوم تجهيز الطباعة (مرة واحدة): ${money(x.r.setup)}`);
+    L.push(`- المجموع: ${money(x.r.subtotal)}`);
+    L.push('');
+  });
+  L.push(`المجموع قبل الضريبة: ${money(sub)}`);
+  L.push(`ضريبة القيمة المضافة (${VAT_PERCENT}%): ${money(vat)}`);
+  L.push(`*الإجمالي التقريبي: ${money(tot)}*`);
+  if (c.notes) { L.push(''); L.push(`ملاحظات: ${c.notes}`); }
+  L.push('');
+  L.push('⚠ تقدير استرشادي فقط وليس عرض سعر نهائي.');
+  return L.join('\n');
+}
+
+/* ---------- التخزين ---------- */
+function persist() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ order: state.order, customer: state.customer, brandText: state.brandText })); } catch (e) { /* التخزين غير متاح */ }
+}
+function restore() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (!d) return;
+    state.order = (d.order || []).filter((it) => PRODUCTS.some((p) => p.id === it.productId));
+    state.customer = d.customer || {};
+    state.brandText = d.brandText || '';
+  } catch (e) { /* تجاهل */ }
+}
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400);
+}
+
+/* ---------- الأحداث ---------- */
+function addToOrder(item) {
+  state.order.push(JSON.parse(JSON.stringify(item)));
+  persist(); renderSummary();
+  toast('تمت الإضافة إلى ملخص الطلب');
+}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.product) { selectProduct(d.product); renderAll(); }
+  else if (d.swatch) { state.swatch = d.swatch; autoTextColor(); renderSwatches(); renderPreview(); }
+  else if (d.group) { state.sel[d.group] = d.choice; renderOptions(); renderLive(); }
+  else if (d.print) { state.print = d.print; renderOptions(); renderLive(); }
+  else if (d.qty) { state.qty = Number(d.qty); $('#qty').value = state.qty; renderLive(); }
+  else if (d.step) {
+    const p = getProduct(state.productId);
+    state.qty = Math.max(1, (Number(state.qty) || 0) + Number(d.step) * p.qtyStep);
+    $('#qty').value = state.qty; renderLive();
+  }
+  else if (t.id === 'btnAdd') addToOrder(currentItem());
+  else if (d.remove !== undefined) { state.order.splice(Number(d.remove), 1); persist(); renderSummary(); }
+  else if (d.rec !== undefined) {
+    const a = window.__recs[Number(d.rec)].action;
+    if (a.type === 'setOption') { state.sel[a.group] = a.choice; renderOptions(); renderLive(); toast('تم تحديث الخيار'); }
+    else if (a.type === 'setQty') { state.qty = a.qty; renderOptions(); renderLive(); }
+    else if (a.type === 'setPrint') { state.print = a.print; renderOptions(); renderLive(); }
+    else if (a.type === 'addItem') addToOrder(a.item);
+  }
+  else if (t.id === 'hUse') { state.qty = Number(t.dataset.val); renderOptions(); renderLive(); }
+});
+document.addEventListener('input', (e) => {
+  const t = e.target;
+  if (t.id === 'qty') { state.qty = t.value === '' ? 0 : Math.floor(Number(t.value)); renderEstimate(); renderRecs(); }
+  else if (t.id === 'hDay' || t.id === 'hDays') {
+    const day = Number($('#hDay').value) || 0, days = Number($('#hDays').value);
+    const res = day > 0 ? roundUp(day * days * (1 + WASTE_PERCENT / 100)) : 0;
+    $('#hRes').textContent = res ? `الكمية المقترحة: ${nf(res)} ${getProduct(state.productId).unit}` : 'أدخل الاستهلاك اليومي لحساب الكمية.';
+    $('#hUse').disabled = !res; $('#hUse').dataset.val = res;
+  }
+  else if (t.id === 'brandText') { state.brandText = t.value; persist(); renderPreview(); renderSummary(); }
+  else if (t.id === 'textColor') { state.textColor = t.value; state.textColorTouched = true; renderPreview(); }
+  else if (t.id === 'logoSize') { state.logoSize = Number(t.value); renderPreview(); }
+  else if (t.id === 'posX') { state.posX = Number(t.value); renderPreview(); }
+  else if (t.id === 'posY') { state.posY = Number(t.value); renderPreview(); }
+  else if (t.closest('#inquiryCard')) {
+    const map = { cName: 'name', cBiz: 'biz', cPhone: 'phone', cCity: 'city', cEmail: 'email', cWhen: 'when', cNotes: 'notes' };
+    if (map[t.id]) { state.customer[map[t.id]] = t.value; renderSummary(); }
+  }
+});
+$('#logoFile').addEventListener('change', (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  if (!f.type.startsWith('image/')) { toast('اختر ملف صورة'); return; }
+  const rd = new FileReader();
+  rd.onload = () => { state.logo = rd.result; $('#logoClear').hidden = false; if (state.print === 'none') { state.print = 'logo'; renderOptions(); } renderLive(); };
+  rd.readAsDataURL(f);
+});
+$('#logoClear').addEventListener('click', () => { state.logo = null; $('#logoFile').value = ''; $('#logoClear').hidden = true; renderLive(); });
+$('#btnPrint').addEventListener('click', () => { if (!state.order.length) { toast('أضف بنداً إلى الطلب أولاً'); return; } window.print(); });
+$('#btnCopy').addEventListener('click', async () => {
+  if (!state.order.length) { toast('أضف بنداً إلى الطلب أولاً'); return; }
+  const txt = summaryText();
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (_) { /* */ } ta.remove(); }
+  toast('تم نسخ الملخص — الصقه في واتساب');
+});
+$('#btnWa').addEventListener('click', () => {
+  if (!state.order.length) { toast('أضف بنداً إلى الطلب أولاً'); return; }
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(summaryText())}`, '_blank', 'noopener');
+});
+$('#btnClear').addEventListener('click', () => { if (!state.order.length || confirm('مسح كل بنود الطلب؟')) { state.order = []; persist(); renderSummary(); } });
+$('#btnSave').addEventListener('click', () => { persist(); toast('تم الحفظ على جهازك فقط — لم يُرسل أي شيء'); });
+
+/* ---------- البدء ---------- */
+restore();
+selectProduct('cups');
+$('#badgeVat').textContent = `${CURRENCY.code} · ضريبة ${VAT_PERCENT}%`;
+$('#placeholderNote').innerHTML = ' <b>جميع الأسعار والمقاسات في هذه النسخة قيم تجريبية (Placeholder).</b>';
+$('#brandText').value = state.brandText;
+const mapBack = { cName: 'name', cBiz: 'biz', cPhone: 'phone', cCity: 'city', cEmail: 'email', cWhen: 'when', cNotes: 'notes' };
+Object.entries(mapBack).forEach(([id, k]) => { $('#' + id).value = state.customer[k] || ''; });
+renderAll();
+</script>
+</body>
+</html>
